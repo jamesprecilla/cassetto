@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cassetto</string>
+    <string name="share_label">Salva nel Cassetto</string>
+    <color name="brand">#0F6B5C</color>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window</item>
+    </style>
+    <color name="window">#F5F7F5</color>
+</resources>

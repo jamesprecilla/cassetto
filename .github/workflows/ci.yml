@@ -1,0 +1,51 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: server/go.mod
+          cache: false
+      - run: test -z "$(gofmt -l server)"
+      - run: go vet ./... && go test -race ./...
+        working-directory: server
+      - run: shellcheck -S warning deploy.sh mac/cassetto
+      - name: Start it and convert a document
+        working-directory: server
+        run: |
+          mkdir -p files app
+          printf 'CASSETTO_PASSWORD=only-for-this-test\nCASSETTO_USER=%s:%s\n' "$(id -u)" "$(id -g)" > .env
+          docker compose up -d --build --quiet-pull
+          call() { curl -fsS --retry 10 --retry-delay 2 --retry-all-errors -u x:only-for-this-test -H 'X-Cassetto: 1' "$@"; }
+          call http://127.0.0.1:8098/api/list
+          printf '{\\rtf1 Hello from Cassetto}' > /tmp/hello.rtf
+          call --data-binary @/tmp/hello.rtf 'http://127.0.0.1:8098/api/upload?name=hello.rtf'
+          test -s files/hello.rtf
+          call -o /tmp/hello.pdf 'http://127.0.0.1:8098/api/preview?path=hello.rtf'
+          head -c 5 /tmp/hello.pdf | grep -q '%PDF-'
+      - if: failure()
+        run: docker compose logs
+        working-directory: server
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - run: ./gradlew testDebugUnitTest assembleRelease
+        working-directory: android

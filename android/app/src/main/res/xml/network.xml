@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HTTP semplice è permesso qui perché l'indirizzo si sceglie nell'app: a limitarlo alle reti private è Api.kt (isPrivate). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

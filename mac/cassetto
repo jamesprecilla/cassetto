@@ -1,0 +1,10 @@
+#!/bin/bash
+# Controlla ~/Cassetto, la copia di ~/files del Mac mini tenuta uguale da Mutagen (sessione "cassetto").
+# Nella cartella ci entra l'alias "cassetto" in ~/.zshrc: uno script non può spostare il terminale.
+read -r connected conflicts <<<"$(mutagen sync list cassetto --template '{{range .}}{{.Beta.Connected}} {{len .Conflicts}}{{end}}' 2>/dev/null)"
+if [ "$connected" != true ]; then
+  echo "Ora il Mac mini non è collegato: le modifiche partiranno appena torna. Tailscale è attivo?"
+elif [ "${conflicts:-0}" -gt 0 ]; then
+  echo "$conflicts file cambiati in modo diverso qui e sul mini. Tieni la versione giusta e cancella l'altra:"
+  mutagen sync list cassetto --long | sed -n '/^Conflicts:/,/^Status:/p'
+fi

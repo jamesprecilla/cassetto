@@ -1,0 +1,9 @@
+.DS_Store
+# Impostazioni e appunti di chi lo installa
+.env
+deploy.env
+docker-compose.override.yml
+NOTE.md
+# Quello che finisce sul server insieme all'app
+/server/app/
+/server/files/
